@@ -1,0 +1,111 @@
+#%%
+from termcolor import colored
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+#GD CODE#
+
+
+#gradient descent on f(a)
+#stopping condition
+#step size n = 1/ 2||A^TA||
+# while or for loop
+
+
+frame = pd.read_csv('HW2_ellipse.csv', header = None)
+#get number of rows
+N = len(frame)
+print(colored(f"Number of Rows (points): {N}" , "red"))
+
+#matrix b is a column vector of 1's till N
+b = np.ones((N,1))
+
+#matrix a is a column vector of two rows, we take our initial guess that a(0) is (0 .... 0)
+a = np.zeros((2,1))
+
+#get values column 0 
+X_values = frame[0].values
+
+#get values column1
+Y_values = frame[1].values
+
+#construct matrix A, square values
+X_newValues = X_values**2
+Y_newValues = Y_values**2
+
+
+#A = np.column_stack((X_values,Y_values))
+A = np.column_stack((X_newValues,Y_newValues))
+#print (A)
+
+ATA = np.matmul(A.T, A)
+
+#compute the gradient. assume we know what the gradient is 
+def gradient(A,a,b):
+    residual = (A @ a) - b
+    g = 2 * (A.T @ residual)
+    return g
+
+def stepsize(ATA):
+    L = np.linalg.norm(ATA,2)
+    eta = 1 / (2*L)
+    return eta
+
+
+#We are going to initialize the matrix a with values a(0) 
+a = np.zeros((2,1))
+
+eta = stepsize(ATA) 
+
+tolerance = 1e-6 #close to zero
+t = 0
+iterations = 10000 #assume
+
+
+while t < iterations: 
+    grad = gradient(A,a,b) # gradient at the old iterate
+
+    if np.linalg.norm(grad) < tolerance:
+        break
+
+    a =  a - (eta * grad) # this is essentially the formula of GD a^(t+1) = a^(t) - mu or eta * gradient 
+    t = t + 1
+
+
+gradient_norm = np.linalg.norm(grad)
+
+print(colored(f"Stopped at iteration: {t}", "green"))
+print(colored(f"The minimizers are : {a.ravel()}", "yellow"))
+print(colored(f"The gradient norm: {gradient_norm}", "cyan"))
+
+
+
+
+#SCATTER PLOT CODE#
+
+frame.columns = ['x', 'y']
+
+
+plt.figure(figsize= (6,6))
+plt.scatter(frame['x'], frame['y'], color='red', s=0.6)
+plt.title('HW2 EX 4B')
+
+
+plt.axis('equal')
+plt.grid(True)
+plt.show()
+
+
+
+    
+
+
+
+#np.set_printoptions(suppress=True, precision= 8)
+#print(f"These are the x values:  {X_values}")
+
+
+
+
+# %%
